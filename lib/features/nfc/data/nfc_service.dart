@@ -30,6 +30,8 @@ class NfcService {
               throw 'This badge is not NDEF compatible';
             }
 
+            
+
             if (!ndef.isWritable) {
               throw 'This badge is not writable';
             }
