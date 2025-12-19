@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/nfc_service.dart';
 
 final nfcServiceProvider = Provider<NfcService>((ref) {
@@ -104,61 +105,152 @@ class _NfcWriteScreenState extends ConsumerState<NfcWriteScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Write to Badge'),
-      ),
-      body: Center(
+      backgroundColor: AppTheme.primaryColor,
+      body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Status Icon
-              if (_isSuccess)
-                const Icon(
-                  Icons.check_circle,
-                  size: 100,
-                  color: Colors.green,
-                )
-              else if (_isWriting)
-                const SizedBox(
-                  width: 100,
-                  height: 100,
-                  child: CircularProgressIndicator(strokeWidth: 6),
-                )
-              else if (_errorMessage != null)
-                const Icon(
-                  Icons.error,
-                  size: 100,
-                  color: Colors.red,
-                )
-              else
-                Icon(
-                  Icons.nfc,
-                  size: 100,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+              // Header
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  const Spacer(),
+                  const Text(
+                    'Write to Badge',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  const SizedBox(width: 48),
+                ],
+              ),
+              const Spacer(),
+              
+              // NFC Icon with Animation
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (_isWriting) ..[
+                    Container(
+                      width: 200,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppTheme.accentColor.withOpacity(0.3),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      width: 150,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppTheme.accentColor.withOpacity(0.5),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ],
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _isSuccess 
+                          ? AppTheme.successColor 
+                          : _errorMessage != null
+                              ? AppTheme.errorColor
+                              : AppTheme.accentColor,
+                      boxShadow: [
+                        BoxShadow(
+                          color: (_isSuccess 
+                              ? AppTheme.successColor 
+                              : _errorMessage != null
+                                  ? AppTheme.errorColor
+                                  : AppTheme.accentColor).withOpacity(0.5),
+                          blurRadius: 30,
+                          spreadRadius: 5,
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      _isSuccess
+                          ? Icons.check
+                          : _errorMessage != null
+                              ? Icons.close
+                              : Icons.contactless,
+                      size: 60,
+                      color: AppTheme.primaryColor,
+                    ),
+                  ),
+                ],
+              ),
               
               const SizedBox(height: 32),
               
+              const SizedBox(height: 40),
+              
+              // Status Badge
+              if (_isWriting)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentColor.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppTheme.accentColor),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: AppTheme.accentColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'READY TO SCAN',
+                        style: TextStyle(
+                          color: AppTheme.accentColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 24),
+              
               // Status Text
-              if (_isSuccess)
-                Text(
-                  'Badge Written Successfully!',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: Colors.green,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                )
-              else if (_isWriting)
-                Text(
-                  'Hold Your Badge Near Your Phone',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                )
+              Text(
+                _isSuccess
+                    ? 'Badge Written!'
+                    : _isWriting
+                        ? 'Tapit Ready'
+                        : _errorMessage != null
+                            ? 'Write Failed'
+                            : 'Ready to Write',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              )
               else if (_errorMessage != null)
                 Column(
                   children: [
@@ -199,19 +291,36 @@ class _NfcWriteScreenState extends ConsumerState<NfcWriteScreen> {
               
               const SizedBox(height: 48),
               
+              const Spacer(),
+              
               // Action Button
               if (!_isSuccess && !_isWriting)
-                ElevatedButton.icon(
-                  onPressed: _startWriting,
-                  icon: const Icon(Icons.nfc),
-                  label: Text(_errorMessage != null ? 'Try Again' : 'Write to Badge'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 32,
-                      vertical: 16,
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _startWriting,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                          color: AppTheme.textSecondary.withOpacity(0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      _errorMessage != null ? 'Try Again' : 'Start Writing',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
+              const SizedBox(height: 20),
             ],
           ),
         ),

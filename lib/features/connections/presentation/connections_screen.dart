@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../shared/models/connection_model.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
 import 'providers/connection_provider.dart';
@@ -41,16 +42,43 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen>
     }
 
     return Scaffold(
+      backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Connections'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: 'Accepted', icon: Icon(Icons.check_circle_outline)),
-            Tab(text: 'Pending', icon: Icon(Icons.pending_outlined)),
-          ],
+        backgroundColor: AppTheme.backgroundColor,
+        elevation: 0,
+        title: const Text(
+          'Connections',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-      ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppTheme.cardColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              indicator: BoxDecoration(
+                color: AppTheme.accentColor.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              labelColor: AppTheme.accentColor,
+              unselectedLabelColor: AppTheme.textSecondary,
+              dividerColor: Colors.transparent,
+              tabs: const [
+                Tab(text: 'Accepted', icon: Icon(Icons.check_circle_outline)),
+                Tab(text: 'Pending', icon: Icon(Icons.pending_outlined)),
+              ],
+            ),
+          ),
+        ),
+      ),"}
       body: TabBarView(
         controller: _tabController,
         children: [
@@ -165,19 +193,36 @@ class _ConnectionCard extends StatelessWidget {
     final isRequester = connection.requesterId == userId;
     final displayName = isRequester ? 'Connection' : 'Connection';
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: ListTile(
-        leading: const CircleAvatar(
-          child: Icon(Icons.person),
+        contentPadding: const EdgeInsets.all(16),
+        leading: CircleAvatar(
+          radius: 24,
+          backgroundColor: AppTheme.accentColor.withOpacity(0.2),
+          child: Icon(Icons.person, color: AppTheme.accentColor),
         ),
-        title: Text(displayName),
+        title: Text(
+          displayName,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (connection.contextNote != null) ...[
               const SizedBox(height: 4),
-              Text(connection.contextNote!, maxLines: 2),
+              Text(
+                connection.contextNote!, 
+                maxLines: 2,
+                style: TextStyle(color: AppTheme.textSecondary),
+              ),
             ],
             if (connection.tags.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -185,16 +230,27 @@ class _ConnectionCard extends StatelessWidget {
                 spacing: 4,
                 children: connection.tags
                     .take(3)
-                    .map((tag) => Chip(
-                          label: Text(tag, style: const TextStyle(fontSize: 10)),
-                          visualDensity: VisualDensity.compact,
+                    .map((tag) => Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppTheme.accentColor.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppTheme.accentColor),
+                          ),
+                          child: Text(
+                            tag, 
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: AppTheme.accentColor,
+                            ),
+                          ),
                         ))
                     .toList(),
               ),
             ],
           ],
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: Icon(Icons.chevron_right, color: AppTheme.textSecondary),
       ),
     );
   }
@@ -211,8 +267,12 @@ class _PendingRequestCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
