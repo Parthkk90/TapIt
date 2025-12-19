@@ -61,16 +61,16 @@
 - `lib/shared/widgets/profile_modal.dart` (create)
 
 #### Hours 14-20: Connections Flow ✅
-**Status: Repository Complete, UI Implementation Needed**
+**Status: COMPLETED**
 
-- [ ] **TASK 4.1:** Build profile view modal with "Connect" button
-- [ ] **TASK 4.2:** Implement connection request dialog
-- [ ] **TASK 4.3:** Create connections list screen
-- [ ] **TASK 4.4:** Add pending/accepted tabs
-- [ ] **TASK 4.5:** Implement accept/reject buttons
-- [ ] **TASK 4.6:** Add connection status indicators
-- [ ] **TASK 4.7:** Wire up to ConnectionRepository
-- [ ] **TASK 4.8:** Test full connection flow
+- [x] **TASK 4.1:** Build profile view modal with "Connect" button
+- [x] **TASK 4.2:** Implement connection request dialog
+- [x] **TASK 4.3:** Create connections list screen
+- [x] **TASK 4.4:** Add pending/accepted tabs
+- [x] **TASK 4.5:** Implement accept/reject buttons
+- [x] **TASK 4.6:** Add connection status indicators
+- [x] **TASK 4.7:** Wire up to ConnectionRepository
+- [ ] **TASK 4.8:** Test full connection flow (Needs Firebase)
 
 **Files to Edit:**
 - `lib/features/connections/presentation/connections_screen.dart`
